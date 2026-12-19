@@ -82,6 +82,10 @@ export const STATIONS: Station[] = [
 /** Station index helpers. */
 export const FOYER = 0;
 export const WORKS_ROOM = 5;
+export const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+
+const asset = (p: string) => `${BASE}${p}`;
+
 export const VISIT_ROOM = 6;
 export const EXIT_ROOM = 7;
 
@@ -89,30 +93,30 @@ export const EXIT_ROOM = 7;
 export type FieldNote = { id: string; label: string; src: string };
 
 export const FIELD_NOTES: Record<string, FieldNote> = {
-  "nl-nfc": { id: "card-nfc", label: "کارت ویزیت NFC اختصاصی", src: "/apex/work-nfc.webp" },
-  "nl-web": { id: "web-shop", label: "وب‌سایت و فروشگاه آنلاین", src: "/apex/work-web.webp" },
-  "nl-campaign": { id: "deal", label: "جشنواره تخفیف و کمپین", src: "/apex/work-deal.webp" },
-  "nl-visa": { id: "visa", label: "ویزاکارت ارزی", src: "/apex/work-visa.webp" },
-  "nl-visit": { id: "building", label: "APEX INT. — مجتمع خلیج فارس، شیراز", src: "/apex/logo.webp" },
+  "nl-nfc": { id: "card-nfc", label: "کارت ویزیت NFC اختصاصی", src: asset("/apex/work-nfc.webp") },
+  "nl-web": { id: "web-shop", label: "وب‌سایت و فروشگاه آنلاین", src: asset("/apex/work-web.webp") },
+  "nl-campaign": { id: "deal", label: "جشنواره تخفیف و کمپین", src: asset("/apex/work-deal.webp") },
+  "nl-visa": { id: "visa", label: "ویزاکارت ارزی", src: asset("/apex/work-visa.webp") },
+  "nl-visit": { id: "building", label: "APEX INT. — مجتمع خلیج فارس، شیراز", src: asset("/apex/logo.webp") },
 };
 
 export const WORKS: Array<{ title: string; desc: string; src: string; href: string }> = [
   {
     title: "برین‌واش — چنل موزیک",
     desc: "لندینگ پیج اختصاصی موسیقی، هر روز تازه.",
-    src: "/apex/work-brainwash.webp",
+    src: asset("/apex/work-brainwash.webp"),
     href: "https://poyanshz.github.io/brainwash1011/",
   },
   {
     title: "سِوین — آتلیه عکس و فیلم",
     desc: "لحظه می‌گذرد، احساس می‌ماند.",
-    src: "/apex/work-sevin.webp",
+    src: asset("/apex/work-sevin.webp"),
     href: "https://poyanshz.github.io/photo.sevin-shiraz/",
   },
   {
     title: "پاریس — فروشگاه پوشاک",
     desc: "فروشگاه آنلاین با سبد خرید و دسته‌بندی محصولات.",
-    src: "/apex/work-paris.webp",
+    src: asset("/apex/work-paris.webp"),
     href: "https://poyanshz.github.io/paris-clothing/",
   },
 ];
