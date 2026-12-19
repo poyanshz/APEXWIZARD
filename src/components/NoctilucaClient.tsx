@@ -179,7 +179,7 @@ export default function NoctilucaClient() {
   }, [mode, webgl2, reduced, lightsOn, uploadStops]);
 
   useEffect(() => {
-    if (mode !== "corridor" || !started) return;
+    if (mode !== "corridor") return;
     const root = document.documentElement;
     const world = worldRef.current;
     if (!world) return;
@@ -256,7 +256,7 @@ export default function NoctilucaClient() {
       window.removeEventListener("resize", onResize);
       window.removeEventListener("pointermove", onPointer);
     };
-  }, [mode, started]);
+  }, [mode]);
 
   useEffect(() => {
     if (started || !webgl2 || reduced) {
