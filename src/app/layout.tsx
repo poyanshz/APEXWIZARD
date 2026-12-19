@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Fragment_Mono, Schibsted_Grotesk, Syne } from "next/font/google";
+import { Fragment_Mono, Syne, Vazirmatn } from "next/font/google";
 import "./globals.css";
 import NoctilucaClient from "@/components/NoctilucaClient";
 
@@ -9,9 +9,10 @@ const syne = Syne({
   variable: "--font-syne",
 });
 
-const grotesk = Schibsted_Grotesk({
-  subsets: ["latin"],
-  variable: "--font-grotesk",
+const vazir = Vazirmatn({
+  subsets: ["arabic"],
+  weight: ["400", "500", "700"],
+  variable: "--font-vazir",
 });
 
 const fragmentMono = Fragment_Mono({
@@ -22,9 +23,16 @@ const fragmentMono = Fragment_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Noctiluca — a house made of moving light",
+  title: "APEX INT. — کارت ویزیت NFC و تبلیغات دیجیتال در شیراز",
   description:
-    "Six rooms in a 1912 pumping station on the Tagus, each tuned to a light the sky only makes for minutes. Lisbon. Tue–Sun 10:00–20:00.",
+    "کارت ویزیت NFC، تبلیغات دیجیتال، ساخت سایت و فروشگاه، لندینگ پیج، QR کد اختصاصی، اپلیکیشن، ایجنت‌های هوشمند و ویزاکارت در شیراز. مجتمع خلیج فارس، برج تجاری ۲.",
+  openGraph: {
+    title: "APEX INT. — کارت ویزیت NFC و تبلیغات دیجیتال در شیراز",
+    description:
+      "کارت ویزیت NFC، سایت و فروشگاه، ویزاکارت ارزی و کمپین تخفیف — مجتمع خلیج فارس، شیراز.",
+    images: ["https://poyanshz.github.io/APEXWIZARD/apex/og.jpg"],
+    type: "website",
+  },
 };
 
 export const viewport: Viewport = {
@@ -35,13 +43,18 @@ const MODE_SCRIPT = `(function(){try{var m=window.matchMedia('(min-width: 900px)
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${syne.variable} ${grotesk.variable} ${fragmentMono.variable}`} suppressHydrationWarning>
+    <html
+      lang="fa"
+      dir="rtl"
+      className={`${syne.variable} ${vazir.variable} ${fragmentMono.variable}`}
+      suppressHydrationWarning
+    >
       <head>
         <script dangerouslySetInnerHTML={{ __html: MODE_SCRIPT }} />
       </head>
       <body>
         <a className="nl-skip" href="#nl-foyer">
-          Skip to the foyer
+          پرش به ورودی
         </a>
         {children}
       </body>

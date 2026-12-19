@@ -21,13 +21,3 @@ export const camera: CameraState = {
 };
 
 export const roomStore = createRoomStore();
-
-/** The Score Room dials, read by the uniform upload. */
-export const scoreState = {
-  hue: 305,
-  drift: 30,
-  bloom: 46,
-  /** linear-light sRGB stops for room V, recomputed on change */
-  stopsLinear: null as [number, number, number][] | null,
-  dirty: true,
-};

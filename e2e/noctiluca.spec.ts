@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test.describe("Noctiluca", () => {
+test.describe("APEX INT — راهروی نور", () => {
   test("the walk: scrolling moves the camera and the rail follows", async ({ page }) => {
     await page.goto("/");
     await page.setViewportSize({ width: 1280, height: 800 });
@@ -11,11 +11,12 @@ test.describe("Noctiluca", () => {
     await expect(page.locator("#nl-rail-readout")).toContainText(/m$/);
   });
 
-  test("deep link lands on the Aurora station", async ({ page }) => {
-    await page.goto("/#nl-aurora");
+  test("deep link lands on the NFC station", async ({ page }) => {
+    await page.goto("/#nl-nfc");
     await page.waitForTimeout(900);
     const y = await page.evaluate(() => window.scrollY);
-    expect(y).toBeGreaterThan((1.6 * 0.9 * await page.evaluate(() => window.innerHeight)));
+    const vh = await page.evaluate(() => window.innerHeight);
+    expect(y).toBeGreaterThan(1.6 * 0.9 * vh);
   });
 
   test("tabbing into a room walks the camera to its station", async ({ page }) => {
@@ -27,31 +28,23 @@ test.describe("Noctiluca", () => {
     expect(y).toBeGreaterThan(0);
   });
 
-  test("the mixer updates the readout", async ({ page }) => {
-    await page.goto("/#nl-score");
+  test("the works gallery links to the live projects", async ({ page }) => {
+    await page.goto("/#nl-works");
     await page.waitForTimeout(600);
-    const dial = page.locator('.nl-dial input[type="range"]').first();
-    await dial.fill("200");
-    await expect(page.locator(".nl-readout")).toContainText("490 nm");
-    await expect(page.locator(".nl-readout")).toContainText("drift 0.30");
+    await expect(page.locator(".nl-workcard")).toHaveCount(3);
+    await expect(page.locator('a[href*="brainwash1011"]')).toHaveCount(1);
+    await expect(page.locator('a[href*="photo.sevin-shiraz"]')).toHaveCount(1);
+    await expect(page.locator('a[href*="paris-clothing"]')).toHaveCount(1);
   });
 
-  test("the booking form validates and holds", async ({ page }) => {
+  test("the quick order composes a WhatsApp message", async ({ page }) => {
     await page.goto("/#nl-visit");
     await page.waitForTimeout(600);
-    await page.getByRole("button", { name: "Hold this entry" }).click();
-    await expect(page.locator(".nl-error").first()).toContainText("Pick a day to visit.");
-
-    const day = new Date();
-    day.setDate(day.getDate() + 3);
-    while (day.getDay() === 1) day.setDate(day.getDate() + 1);
-    const iso = `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, "0")}-${String(day.getDate()).padStart(2, "0")}`;
-    await page.locator('input[type="date"]').fill(iso);
-    await page.locator(".nl-slot input").first().check();
-    await page.locator('input[type="email"]').fill("you@house.pt");
-    await page.getByRole("button", { name: "Hold this entry" }).click();
-    await expect(page.locator(".nl-held")).toContainText("Held:");
-    await expect(page.locator(".nl-held")).toContainText("€54 at the door");
+    await page.locator(".nl-quickorder input").first().fill("امیر");
+    const href = await page.locator(".nl-quickorder .nl-btn").getAttribute("href");
+    expect(href).toContain("wa.me/989363141024");
+    expect(href).toContain(encodeURIComponent("امیر"));
+    expect(href).toContain(encodeURIComponent("کارت ویزیت NFC"));
   });
 
   test("reduced motion: no canvas, no corridor", async ({ browser }) => {

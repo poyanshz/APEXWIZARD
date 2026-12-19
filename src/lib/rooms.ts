@@ -1,6 +1,7 @@
 /**
- * Room content data. The rooms' light colours are content: four stops per
- * room, kept here, mirrored to the shader as uniforms and to the CSS poster.
+ * Room content data — APEX INT. (Shiraz). The rooms' light colours are
+ * content: four stops per room, mirrored to the shader as uniforms and to
+ * the CSS poster.
  */
 
 export type RoomLight = {
@@ -21,42 +22,42 @@ export const STATIONS: Station[] = [
   {
     id: "nl-foyer",
     numeral: "F",
-    name: "Foyer",
+    name: "ورودی",
     side: "left",
     light: { stops: ["#14111C", "#231D31", "#3B3150", "#5C517A"] },
   },
   {
-    id: "nl-blue-hour",
+    id: "nl-nfc",
     numeral: "I",
-    name: "Blue Hour",
+    name: "کارت ویزیت NFC",
     side: "right",
-    light: { stops: ["#0A0F2E", "#1B2C6B", "#5468AE", "#C08A6E"] },
+    light: { stops: ["#081226", "#16305E", "#3E6FAE", "#9CC3E8"] },
   },
   {
-    id: "nl-aurora",
+    id: "nl-web",
     numeral: "II",
-    name: "Aurora",
+    name: "وب‌سایت و فروشگاه",
     side: "left",
     light: { stops: ["#04120D", "#0C3A2A", "#2E9B6F", "#7BD8B0"] },
   },
   {
-    id: "nl-noctiluca",
+    id: "nl-campaign",
     numeral: "III",
-    name: "Noctiluca",
+    name: "کمپین تخفیف",
     side: "right",
     light: { stops: ["#050A18", "#0A1E3F", "#114B7E", "#35C4D8"] },
   },
   {
-    id: "nl-alpenglow",
+    id: "nl-visa",
     numeral: "IV",
-    name: "Alpenglow",
+    name: "ویزاکارت ارزی",
     side: "left",
     light: { stops: ["#1A1226", "#4A2A4E", "#B0576B", "#FFC9A3"] },
   },
   {
-    id: "nl-score",
+    id: "nl-works",
     numeral: "V",
-    name: "The Score Room",
+    name: "نمونه‌کارها",
     side: "left",
     wide: true,
     light: { stops: ["#170F24", "#43265C", "#9A5FBE", "#E9C8F4"] },
@@ -64,7 +65,7 @@ export const STATIONS: Station[] = [
   {
     id: "nl-visit",
     numeral: "VI",
-    name: "Visit",
+    name: "سفارش و تماس",
     side: "left",
     wide: true,
     light: { stops: ["#0E0C12", "#262033", "#4A4056", "#8C7FA6"] },
@@ -72,7 +73,7 @@ export const STATIONS: Station[] = [
   {
     id: "nl-exit",
     numeral: "E",
-    name: "Exit",
+    name: "خروج",
     side: "left",
     light: { stops: ["#07060B", "#141020", "#262138", "#3E3554"] },
   },
@@ -80,21 +81,49 @@ export const STATIONS: Station[] = [
 
 /** Station index helpers. */
 export const FOYER = 0;
-export const SCORE_ROOM = 5;
+export const WORKS_ROOM = 5;
 export const VISIT_ROOM = 6;
 export const EXIT_ROOM = 7;
 
-export function stationId(i: number): string {
-  return STATIONS[i].id;
-}
+/** Documentary photos from the field — copied from the APEX-INT-NEW project. */
+export type FieldNote = { id: string; label: string; src: string };
 
-/** Documentary field-note photos, 3:2, rendered as placeholders until they exist. */
-export type FieldNote = { id: string; label: string; station: string };
+export const FIELD_NOTES: Record<string, FieldNote> = {
+  "nl-nfc": { id: "card-nfc", label: "کارت ویزیت NFC اختصاصی", src: "/apex/work-nfc.webp" },
+  "nl-web": { id: "web-shop", label: "وب‌سایت و فروشگاه آنلاین", src: "/apex/work-web.webp" },
+  "nl-campaign": { id: "deal", label: "جشنواره تخفیف و کمپین", src: "/apex/work-deal.webp" },
+  "nl-visa": { id: "visa", label: "ویزاکارت ارزی", src: "/apex/work-visa.webp" },
+  "nl-visit": { id: "building", label: "APEX INT. — مجتمع خلیج فارس، شیراز", src: "/apex/logo.webp" },
+};
 
-export const FIELD_NOTES: FieldNote[] = [
-  { id: "blue-hour-tagus", label: "Blue hour, the Tagus", station: "nl-blue-hour" },
-  { id: "aurora-tromso", label: "Aurora trace, Tromsø", station: "nl-aurora" },
-  { id: "noctiluca-shore", label: "Noctiluca, the shore", station: "nl-noctiluca" },
-  { id: "alpenglow-peaks", label: "Alpenglow, the peaks", station: "nl-alpenglow" },
-  { id: "building-exterior", label: "Estação Elevatória nº 4", station: "nl-visit" },
+export const WORKS: Array<{ title: string; desc: string; src: string; href: string }> = [
+  {
+    title: "برین‌واش — چنل موزیک",
+    desc: "لندینگ پیج اختصاصی موسیقی، هر روز تازه.",
+    src: "/apex/work-brainwash.webp",
+    href: "https://poyanshz.github.io/brainwash1011/",
+  },
+  {
+    title: "سِوین — آتلیه عکس و فیلم",
+    desc: "لحظه می‌گذرد، احساس می‌ماند.",
+    src: "/apex/work-sevin.webp",
+    href: "https://poyanshz.github.io/photo.sevin-shiraz/",
+  },
+  {
+    title: "پاریس — فروشگاه پوشاک",
+    desc: "فروشگاه آنلاین با سبد خرید و دسته‌بندی محصولات.",
+    src: "/apex/work-paris.webp",
+    href: "https://poyanshz.github.io/paris-clothing/",
+  },
 ];
+
+export const CONTACT = {
+  whatsapp: "https://wa.me/989363141024",
+  phone: "tel:+989363141024",
+  telegram: "https://t.me/apexintshz",
+  bot: "https://t.me/sadravpbot",
+  instagram: "https://instagram.com/apexint.shz",
+  dukaan: "https://mydukaan.io/apexint",
+  maps: "https://www.google.com/maps/search/?api=1&query=Persian+Gulf+Complex+Shiraz",
+  address: "مجتمع خلیج فارس، برج تجاری ۲ — شیراز",
+};
