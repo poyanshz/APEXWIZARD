@@ -1,0 +1,745 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #07060b;
+  --color-lumen: #f3f0ea;
+  --color-glow: #c9b8ff;
+  --color-dusk: #8e889b;
+  --color-glass: #16131f;
+  --color-ember: #ffa38f;
+}
+
+:root {
+  --ink: #07060b;
+  --lumen: #f3f0ea;
+  --glow: #c9b8ff;
+  --dusk: #8e889b;
+  --glass: #16131f;
+  --ember: #ffa38f;
+  --nl-p: 96.05; /* perspective length, vh — used as calc(var(--nl-p) * 1vh) */
+  --nl-halfw: min(36vw, 66vh);
+  --nl-depth: 0;
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --t-fast: 140ms;
+  --t-med: 200ms;
+}
+
+html,
+body {
+  overflow-x: clip;
+  background: var(--ink);
+  color: var(--lumen);
+}
+
+body {
+  font-family: var(--font-grotesk), system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.mono {
+  font-family: var(--font-fragment), ui-monospace, monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.nl-skip {
+  position: fixed;
+  top: -4rem;
+  left: 1rem;
+  z-index: 100;
+  background: var(--lumen);
+  color: var(--ink);
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  transition: top var(--t-fast) var(--ease);
+}
+.nl-skip:focus {
+  top: 1rem;
+}
+
+/* ---------- renderers ---------- */
+.nl-gl {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  display: block;
+}
+.nl-poster {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  transition: opacity 600ms var(--ease);
+}
+.nl-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ---------- the walk ---------- */
+.nl-track {
+  height: calc(7 * 160vh + 100vh);
+  position: relative;
+}
+.nl-stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: clip;
+  perspective: calc(var(--nl-p) * 1vh);
+}
+.nl-world {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  transform: translateZ(calc(var(--nl-p) * 1vh));
+}
+.nl-room {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-style: preserve-3d;
+}
+.nl-room > * {
+  position: absolute;
+}
+
+/* plaques read 1:1 at their station */
+.nl-plaque {
+  width: 72vh;
+  max-width: 88vw;
+  background: color-mix(in oklab, var(--glass) 92%, transparent);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border: 1px solid color-mix(in oklab, var(--lumen) 14%, transparent);
+  border-radius: 18px;
+  padding: 4.5vh 4vh;
+  box-shadow: 0 30px 80px -30px rgb(0 0 0 / 0.8), inset 0 1px 0 color-mix(in oklab, var(--lumen) 10%, transparent);
+  will-change: transform, opacity;
+}
+.nl-plaque-hero {
+  width: 86vh;
+  text-align: center;
+}
+.nl-kicker {
+  color: var(--glow);
+  margin: 0 0 1.6vh;
+}
+.nl-h1 {
+  font-family: var(--font-syne), sans-serif;
+  font-weight: 700;
+  font-size: clamp(2rem, 7.2vh, 4.2rem);
+  line-height: 1.04;
+  margin: 0 0 2vh;
+  letter-spacing: -0.01em;
+}
+.nl-gradient-text {
+  font-style: normal;
+  background: linear-gradient(100deg, var(--glow), var(--lumen) 55%, var(--glow));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.nl-h2 {
+  font-family: var(--font-syne), sans-serif;
+  font-weight: 600;
+  font-size: clamp(1.4rem, 4.6vh, 2.6rem);
+  line-height: 1.1;
+  margin: 0 0 2vh;
+}
+.nl-lead {
+  color: color-mix(in oklab, var(--lumen) 78%, var(--dusk));
+  margin: 0 0 2.4vh;
+  font-size: 1.02rem;
+}
+.nl-cta-row {
+  display: flex;
+  gap: 0.8rem;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 2vh;
+}
+.nl-facts {
+  color: var(--dusk);
+  margin: 1.2vh 0 0;
+}
+.nl-scroll-hint {
+  color: var(--dusk);
+  margin: 2.4vh 0 0;
+  animation: nl-hint 2.4s var(--ease) infinite;
+}
+@keyframes nl-hint {
+  0%, 100% { transform: translateY(0); opacity: 0.7; }
+  50% { transform: translateY(0.6vh); opacity: 1; }
+}
+
+.nl-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  padding: 0.72rem 1.4rem;
+  font-weight: 600;
+  font-size: 0.92rem;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: transform var(--t-fast) var(--ease), background var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
+}
+.nl-btn:active {
+  transform: scale(0.97);
+}
+.nl-btn-solid {
+  background: var(--glow);
+  color: var(--ink);
+}
+.nl-btn-solid:hover {
+  background: color-mix(in oklab, var(--glow) 85%, white);
+}
+.nl-btn-ghost {
+  border-color: color-mix(in oklab, var(--lumen) 28%, transparent);
+  color: var(--lumen);
+  background: color-mix(in oklab, var(--glass) 55%, transparent);
+}
+.nl-btn-ghost:hover {
+  border-color: color-mix(in oklab, var(--lumen) 55%, transparent);
+}
+:focus-visible {
+  outline: 2px solid var(--glow);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* wall labels */
+.nl-walllabel {
+  width: 44vh;
+  background: color-mix(in oklab, var(--lumen) 92%, var(--glass));
+  color: var(--ink);
+  border-radius: 12px;
+  padding: 2.2vh 2vh;
+  box-shadow: 0 24px 60px -24px rgb(0 0 0 / 0.7);
+  will-change: transform, opacity;
+}
+.nl-walllabel-title {
+  color: color-mix(in oklab, var(--ink) 75%, var(--dusk));
+  margin: 0 0 1.4vh;
+  text-transform: uppercase;
+}
+.nl-photo {
+  aspect-ratio: 3 / 2;
+  border-radius: 8px;
+  position: relative;
+  overflow: hidden;
+}
+.nl-photo > span {
+  position: absolute;
+  left: 1vh;
+  bottom: 1vh;
+  color: color-mix(in oklab, var(--lumen) 88%, transparent);
+  text-shadow: 0 1px 6px rgb(0 0 0 / 0.8);
+}
+
+/* doorways */
+.nl-door {
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+}
+.nl-door > * {
+  position: absolute;
+}
+.nl-door-slab {
+  background: var(--ink);
+}
+.nl-door-left,
+.nl-door-right {
+  top: calc(var(--nl-p) * 0 - 3.5vh);
+  width: calc(var(--nl-halfw) - 0.46 * var(--nl-halfw));
+  height: 73vh;
+}
+.nl-door-left {
+  transform: translate(-100%, -50%) translateX(calc(-0.46 * var(--nl-halfw)));
+}
+.nl-door-right {
+  transform: translate(0, -50%) translateX(calc(0.46 * var(--nl-halfw)));
+}
+.nl-door-top {
+  width: calc(0.92 * var(--nl-halfw));
+  height: 21.9vh;
+  transform: translate(-50%, -100%) translateY(-18.1vh);
+}
+.nl-door-reveal {
+  width: 9vh;
+  height: 51.1vh;
+}
+.nl-door-reveal-left {
+  transform: translate(-50%, -50%) translate3d(calc(-0.46 * var(--nl-halfw)), 7.45vh, 4.5vh) rotateY(90deg);
+}
+.nl-door-reveal-right {
+  transform: translate(-50%, -50%) translate3d(calc(0.46 * var(--nl-halfw)), 7.45vh, 4.5vh) rotateY(90deg);
+}
+.nl-door-soffit {
+  width: calc(0.92 * var(--nl-halfw));
+  height: 9vh;
+  transform: translate(-50%, -50%) translate3d(0, -18.1vh, 4.5vh) rotateX(-90deg);
+}
+.nl-lintel {
+  transform: translate(-50%, -50%) translate3d(0, -22vh, -0.5vh);
+  color: var(--lumen);
+  opacity: 0.9;
+  white-space: nowrap;
+}
+.nl-endwall {
+  width: calc(2 * var(--nl-halfw));
+  height: 73vh;
+  background: color-mix(in oklab, var(--ink) 96%, var(--glow));
+  border-radius: 12px;
+}
+
+/* ---------- chrome ---------- */
+.nl-topbar {
+  position: fixed;
+  top: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.5rem 0.6rem 0.5rem 1rem;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--glass) 88%, transparent);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border: 1px solid color-mix(in oklab, var(--lumen) 12%, transparent);
+  box-shadow: 0 18px 50px -20px rgb(0 0 0 / 0.8);
+}
+.nl-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.nl-logo-word {
+  font-family: var(--font-syne), sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  font-size: 0.8rem;
+  color: var(--lumen);
+}
+.nl-topbar-brand {
+  text-decoration: none;
+}
+.nl-roomlinks {
+  display: flex;
+  gap: 0.15rem;
+}
+.nl-roomlinks a {
+  color: var(--dusk);
+  text-decoration: none;
+  font-family: var(--font-fragment), monospace;
+  font-size: 0.72rem;
+  padding: 0.35rem 0.5rem;
+  border-radius: 8px;
+  transition: color var(--t-fast) var(--ease), background var(--t-fast) var(--ease);
+}
+.nl-roomlinks a:hover {
+  color: var(--lumen);
+}
+.nl-roomlinks a[aria-current="location"] {
+  color: var(--ink);
+  background: var(--glow);
+}
+@media (max-width: 899px) {
+  .nl-roomlinks {
+    display: none;
+  }
+}
+
+.nl-rail {
+  position: fixed;
+  right: 1.4rem;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 40;
+  height: 46vh;
+  display: flex;
+  align-items: stretch;
+  gap: 0.7rem;
+}
+.nl-rail-ticks {
+  position: relative;
+  width: 2px;
+  background: color-mix(in oklab, var(--lumen) 16%, transparent);
+  border-radius: 2px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+}
+.nl-rail-ticks span {
+  width: 8px;
+  height: 1px;
+  background: color-mix(in oklab, var(--lumen) 40%, transparent);
+}
+.nl-rail-marker {
+  position: absolute;
+  right: -3px;
+  top: 0%;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--glow);
+  box-shadow: 0 0 12px 2px color-mix(in oklab, var(--glow) 70%, transparent);
+  transition: none;
+}
+.nl-rail-readout {
+  writing-mode: vertical-rl;
+  color: var(--dusk);
+  align-self: center;
+}
+@media (max-width: 899px) {
+  .nl-rail {
+    display: none;
+  }
+}
+
+.nl-pill {
+  position: fixed;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 45;
+  background: var(--glow);
+  color: var(--ink);
+  border: 0;
+  border-radius: 999px;
+  padding: 0.8rem 1.5rem;
+  font-size: 0.8rem;
+  cursor: pointer;
+  box-shadow: 0 0 0 0 color-mix(in oklab, var(--glow) 60%, transparent);
+  transition: transform var(--t-fast) var(--ease), box-shadow var(--t-med) var(--ease);
+}
+.nl-pill:hover {
+  transform: translateX(-50%) scale(1.03);
+  box-shadow: 0 0 24px 4px color-mix(in oklab, var(--glow) 55%, transparent);
+}
+.nl-pill[aria-pressed="true"] {
+  background: color-mix(in oklab, var(--glow) 70%, var(--lumen));
+}
+
+/* ---------- mixer / form ---------- */
+.nl-mixer {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2vh;
+  margin-top: 1vh;
+}
+.nl-mixer-presets {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+.nl-chip {
+  font-family: var(--font-fragment), monospace;
+  font-size: 0.7rem;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in oklab, var(--lumen) 22%, transparent);
+  background: transparent;
+  color: var(--lumen);
+  cursor: pointer;
+  transition: background var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+}
+.nl-chip[aria-pressed="true"] {
+  background: var(--glow);
+  color: var(--ink);
+  border-color: var(--glow);
+}
+.nl-dial {
+  display: grid;
+  grid-template-columns: 3.4rem 1fr 2.4rem;
+  align-items: center;
+  gap: 0.8rem;
+  color: var(--dusk);
+}
+.nl-dial input[type="range"] {
+  accent-color: var(--glow);
+  width: 100%;
+}
+.nl-dial output {
+  text-align: right;
+  color: var(--lumen);
+}
+.nl-strip {
+  display: flex;
+  height: 2vh;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.nl-strip span {
+  flex: 1;
+}
+.nl-readout {
+  color: var(--glow);
+  margin: 0;
+}
+
+.nl-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.6vh;
+  margin-top: 1vh;
+}
+.nl-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5vh;
+  color: var(--dusk);
+}
+.nl-field input,
+.nl-slots {
+  color: var(--lumen);
+}
+.nl-field input[type="date"],
+.nl-field input[type="email"] {
+  background: color-mix(in oklab, var(--ink) 60%, var(--glass));
+  border: 1px solid color-mix(in oklab, var(--lumen) 20%, transparent);
+  border-radius: 8px;
+  padding: 0.55rem 0.8rem;
+  color-scheme: dark;
+  font: inherit;
+  color: var(--lumen);
+}
+.nl-slots {
+  border: 1px solid color-mix(in oklab, var(--lumen) 14%, transparent);
+  border-radius: 10px;
+  padding: 1vh 1.4vh 1.4vh;
+}
+.nl-slots legend {
+  color: var(--dusk);
+  padding: 0 0.6rem;
+}
+.nl-slotgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(4.6rem, 1fr));
+  gap: 0.4rem;
+}
+.nl-slot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  font-family: var(--font-fragment), monospace;
+  font-size: 0.68rem;
+  padding: 0.34rem 0.2rem;
+  border: 1px solid color-mix(in oklab, var(--lumen) 18%, transparent);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: border-color var(--t-fast) var(--ease), background var(--t-fast) var(--ease);
+}
+.nl-slot:hover {
+  border-color: color-mix(in oklab, var(--lumen) 45%, transparent);
+}
+.nl-slot:has(input:checked) {
+  background: var(--glow);
+  color: var(--ink);
+  border-color: var(--glow);
+}
+.nl-slot:has(input:checked) em {
+  color: var(--ink);
+}
+.nl-slot-late {
+  border-style: dashed;
+}
+.nl-slot em {
+  font-style: normal;
+  color: var(--dusk);
+  font-size: 0.6rem;
+}
+.nl-field-row {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1.2rem;
+  align-items: end;
+}
+.nl-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.nl-stepper button {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  border: 1px solid color-mix(in oklab, var(--lumen) 25%, transparent);
+  background: transparent;
+  color: var(--lumen);
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background var(--t-fast) var(--ease);
+}
+.nl-stepper button:hover {
+  background: color-mix(in oklab, var(--lumen) 12%, transparent);
+}
+.nl-stepper output {
+  min-width: 1.6rem;
+  text-align: center;
+  font-family: var(--font-fragment), monospace;
+}
+.nl-total {
+  color: var(--glow);
+  margin: 0;
+}
+.nl-errors {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4vh;
+}
+.nl-error {
+  color: var(--ember);
+  margin: 0;
+}
+.nl-held {
+  margin: 0;
+  color: var(--lumen);
+  border: 1px solid color-mix(in oklab, var(--glow) 60%, transparent);
+  background: color-mix(in oklab, var(--glow) 12%, transparent);
+  border-radius: 10px;
+  padding: 1.2vh 1.4vh;
+}
+.nl-held:focus {
+  outline: 2px solid var(--glow);
+}
+.nl-hours {
+  color: var(--dusk);
+  margin: 0 0 1vh;
+  text-transform: uppercase;
+}
+.nl-footnav {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin: 1.6vh 0;
+}
+.nl-footnav a {
+  color: var(--dusk);
+  text-decoration: none;
+  font-size: 0.85rem;
+  transition: color var(--t-fast) var(--ease);
+}
+.nl-footnav a:hover {
+  color: var(--lumen);
+}
+.nl-plaque-exit {
+  text-align: center;
+}
+
+/* ---------- flow mode ---------- */
+[data-nl-mode="flow"] .nl-track {
+  height: auto;
+}
+[data-nl-mode="flow"] .nl-stage {
+  position: static;
+  height: auto;
+  overflow: visible;
+  perspective: none;
+  padding: 5.5rem 1rem 2rem;
+  max-width: 46rem;
+  margin-inline: auto;
+}
+[data-nl-mode="flow"] .nl-world {
+  position: static;
+  width: auto;
+  height: auto;
+  transform: none;
+  display: flex;
+  flex-direction: column;
+  gap: 3rem;
+}
+[data-nl-mode="flow"] .nl-room {
+  position: static;
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+}
+[data-nl-mode="flow"] .nl-room > * {
+  position: static;
+}
+[data-nl-mode="flow"] .nl-plaque {
+  width: 100%;
+  transform: none !important;
+  opacity: 1 !important;
+}
+[data-nl-mode="flow"] .nl-door,
+[data-nl-mode="flow"] .nl-endwall,
+[data-nl-mode="flow"] .nl-walllabel .nl-photo {
+  display: none;
+}
+[data-nl-mode="flow"] .nl-walllabel {
+  transform: none !important;
+  opacity: 1 !important;
+  width: 100%;
+}
+[data-nl-mode="flow"] .nl-room::before {
+  content: "";
+  display: block;
+  width: min(100%, 30rem);
+  aspect-ratio: 4 / 5;
+  margin-inline: auto;
+  border-radius: 50% 50% 6px 6px / 34% 34% 6px 6px;
+  background: var(--nl-room-poster, none);
+  border: 1px solid color-mix(in oklab, var(--lumen) 10%, transparent);
+}
+[data-nl-mode="flow"] .nl-gl {
+  position: fixed;
+  opacity: 0;
+}
+[data-nl-mode="flow"] .nl-gl.nl-on {
+  opacity: 1;
+}
+[data-nl-mode="flow"] .nl-plaque {
+  animation: nl-swing both ease-in-out;
+  animation-timeline: view();
+  animation-range: entry 0% entry 60%;
+}
+@keyframes nl-swing {
+  from {
+    transform: perspective(80vh) rotateX(9deg) translateY(4vh);
+    opacity: 0.4;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-nl-mode="flow"] .nl-plaque {
+    animation: none;
+  }
+  .nl-scroll-hint {
+    animation: none;
+  }
+}
