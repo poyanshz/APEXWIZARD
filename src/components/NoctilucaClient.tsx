@@ -3,10 +3,17 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import CorridorCanvas, { type CanvasHandle } from "./CorridorCanvas";
 import { DepthRail, Logo, TopBar } from "./chrome";
-import { ScoreDials, pushScoreStops } from "./ScoreDials";
-import { VisitForm } from "./VisitForm";
-import { EXIT_ROOM, FOYER, SCORE_ROOM, STATIONS, VISIT_ROOM } from "@/lib/rooms";
-import { FIELD_NOTES } from "@/lib/rooms";
+import { QuickOrder } from "./QuickOrder";
+import {
+  CONTACT,
+  EXIT_ROOM,
+  FIELD_NOTES,
+  FOYER,
+  STATIONS,
+  VISIT_ROOM,
+  WORKS,
+  WORKS_ROOM,
+} from "@/lib/rooms";
 import {
   END_WALL_BEHIND_P,
   LABEL_AHEAD_P,
@@ -14,8 +21,6 @@ import {
   P_VH,
   ROOM_STRIDE_P,
   STATION_COUNT,
-  TUNNEL_CEILING_VH,
-  TUNNEL_FLOOR_VH,
   worldTransform,
 } from "@/lib/geometry";
 import {
@@ -26,9 +31,8 @@ import {
   planeOpacity,
   stationScrollVh,
 } from "@/lib/walk";
-import { CORRIDOR_MQ, shouldStartRenderer } from "@/lib/startPolicy";
-import { camera, roomStore, scoreState } from "@/lib/renderState";
-import { oklchToLinear, scoreStops } from "@/lib/score";
+import { shouldStartRenderer } from "@/lib/startPolicy";
+import { camera, roomStore } from "@/lib/renderState";
 import { stopsToLinear } from "@/lib/color";
 
 function readMode(): "corridor" | "flow" {
@@ -58,14 +62,6 @@ function stationGradient(i: number): string {
   );
 }
 
-/** All plane content in the world, in P units: z position and station. */
-type PlaneSpec = { kind: "plaque" | "label" | "door" | "end"; station: number; offset: number };
-
-const DOOR_LINTELS: Array<{ numeral: string; name: string }> = STATIONS.slice(1).map((s) => ({
-  numeral: s.numeral,
-  name: s.name,
-}));
-
 export default function NoctilucaClient() {
   const [mode, setMode] = useState<"corridor" | "flow">("flow");
   const [webgl2, setWebgl2] = useState(false);
@@ -81,14 +77,12 @@ export default function NoctilucaClient() {
   const planesRef = useRef<Array<{ el: HTMLElement; zP: number }> | null>(null);
   const pointer = useRef({ x: 0, y: 0, tx: 0, ty: 0, speed: 0, lastX: 0, lastY: 0 });
 
-  // mode + device detection
   useEffect(() => {
     setMode(readMode());
     setWebgl2(hasWebGL2());
     setReduced(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   }, []);
 
-  // build the plane registry once the world is mounted
   useEffect(() => {
     const world = worldRef.current;
     if (!world) return;
@@ -98,7 +92,6 @@ export default function NoctilucaClient() {
     }));
   }, [mode]);
 
-  // deep links + hashchange + #nl-* click interception
   useEffect(() => {
     const goToHash = (hash: string, smooth: boolean) => {
       const i = stationIndexFromHash(hash);
@@ -127,7 +120,6 @@ export default function NoctilucaClient() {
     };
   }, []);
 
-  // focus walks the camera
   useEffect(() => {
     const onFocusIn = (e: FocusEvent) => {
       const el = e.target as HTMLElement;
@@ -143,7 +135,6 @@ export default function NoctilucaClient() {
     return () => document.removeEventListener("focusin", onFocusIn);
   }, []);
 
-  // live region + topbar highlight on room change
   useEffect(() => {
     return roomStore.subscribe(() => {
       const st = STATIONS[roomStore.getSnapshot()];
@@ -151,26 +142,18 @@ export default function NoctilucaClient() {
     });
   }, []);
 
-  // score stops: initial upload + keep shader fed
-  const uploadScore = useCallback(() => {
+  const uploadStops = useCallback(() => {
     const rooms: number[][] = [];
     for (let i = 0; i < STATION_COUNT; i++) {
-      const src = i === SCORE_ROOM && scoreState.stopsLinear ? scoreState.stopsLinear : STATIONS[i].light.stops.map((s) => s);
-      rooms.push(stopsToLinear(src as string[]));
-    }
-    // splice the score room's live OKLCH stops in linear space
-    if (scoreState.stopsLinear) {
-      rooms[SCORE_ROOM] = scoreState.stopsLinear.flat();
+      rooms.push(stopsToLinear(STATIONS[i].light.stops));
     }
     canvasRef.current?.setStops(new Float32Array(rooms.flat()));
   }, []);
 
   useEffect(() => {
-    pushScoreStops(scoreState.hue, scoreState.drift, scoreState.bloom);
-    uploadScore();
-  }, [uploadScore]);
+    uploadStops();
+  }, [uploadStops]);
 
-  // start policy: desktop starts on requestIdleCallback; flow waits for the pill
   useEffect(() => {
     if (reduced) return;
     const decision = shouldStartRenderer({
@@ -185,7 +168,7 @@ export default function NoctilucaClient() {
     const begin = () => {
       if (canvasRef.current?.ensure()) {
         setStarted(true);
-        uploadScore();
+        uploadStops();
       }
     };
     if (mode === "corridor" && "requestIdleCallback" in window) {
@@ -193,9 +176,8 @@ export default function NoctilucaClient() {
       return () => window.cancelIdleCallback(id);
     }
     begin();
-  }, [mode, webgl2, reduced, lightsOn, uploadScore]);
+  }, [mode, webgl2, reduced, lightsOn, uploadStops]);
 
-  // the one rAF loop
   useEffect(() => {
     if (mode !== "corridor" || !started) return;
     const root = document.documentElement;
@@ -244,7 +226,7 @@ export default function NoctilucaClient() {
       const planes = planesRef.current;
       if (planes) {
         for (const { el, zP } of planes) {
-          const dist = camera.depthP - zP + 1.0; // planes sit 1 P ahead at their station anchor
+          const dist = camera.depthP - zP + 1.0;
           const op = planeOpacity(dist);
           el.style.opacity = String(op);
           el.style.pointerEvents = op < 0.05 ? "none" : "";
@@ -276,7 +258,6 @@ export default function NoctilucaClient() {
     };
   }, [mode, started]);
 
-  // poster crossfade when there is no renderer
   useEffect(() => {
     if (started || !webgl2 || reduced) {
       if (started && posterRef.current) posterRef.current.style.opacity = "0";
@@ -288,7 +269,6 @@ export default function NoctilucaClient() {
     });
   }, [started, webgl2, reduced]);
 
-  // flow mode: keep the store + live region honest with an IntersectionObserver
   useEffect(() => {
     if (mode !== "flow") return;
     const sections = Array.from(document.querySelectorAll<HTMLElement>("[data-station]"));
@@ -318,6 +298,22 @@ export default function NoctilucaClient() {
   const oppositeX = (side: "left" | "right") =>
     side === "left" ? "calc(var(--nl-halfw) - 11vh)" : "calc(-1 * (var(--nl-halfw) - 11vh))";
 
+  const ROOM_HEADLINES = [
+    "",
+    "اطلاعات تماس و کاتالوگ کسب‌وکارت با یک لمس باز می‌شود.",
+    "سایت اختصاصی با فروشگاه، لندینگ پیج و QR کد برای کسب‌وکار تو.",
+    "جذب مشتری، قابل شمارش — نه حدسی.",
+    "پرداخت‌های بین‌المللی، بی‌دردسر.",
+  ];
+
+  const ROOM_LABELS = [
+    "",
+    "ISO 14443 · سازگار با iOS و اندروید · بدون اپ اضافه · تحویل یک روزه · از ۸۹۰ هزار تومان",
+    "طراحی اختصاصی · فروشگاه با سبد خرید · QR برای هر محصول · حدود یک هفته تا تحویل",
+    "QR تخفیف اختصاصی · ربات سفارش تلگرام · گزارش بازدید · کمپین جشنواره‌ای",
+    "پرداخت بین‌المللی · اشتراک‌های خارجی · خرید و شارژ سریع · پشتیبانی فارسی",
+  ];
+
   return (
     <>
       <div ref={posterRef} className="nl-poster" style={{ background: stationGradient(0) }} aria-hidden="true" />
@@ -327,7 +323,6 @@ export default function NoctilucaClient() {
       <div className="nl-track">
         <div className="nl-stage">
           <div ref={worldRef} className="nl-world">
-            {/* doorways: 1.7 P in front of every station after the foyer */}
             {STATIONS.slice(1).map((s, k) => {
               const i = k + 1;
               const [a, , c] = s.light.stops;
@@ -346,13 +341,17 @@ export default function NoctilucaClient() {
               );
             })}
 
-            {/* end wall */}
             <div className="nl-endwall" data-z={EXIT_ROOM * ROOM_STRIDE_P + END_WALL_BEHIND_P} style={{ transform: `translate(-50%, -50%) translate3d(0, 0, ${endZ})` }} aria-hidden="true" />
 
-            {/* stations */}
             {STATIONS.map((s, i) => (
-              <section key={s.id} id={s.id} data-station={i} className="nl-room" aria-label={`${s.numeral} · ${s.name}`}>
-                {/* plaque */}
+              <section
+                key={s.id}
+                id={s.id}
+                data-station={i}
+                className="nl-room"
+                aria-label={`${s.numeral} · ${s.name}`}
+                style={{ "--nl-room-poster": stationGradient(i) } as React.CSSProperties}
+              >
                 <div
                   className={`nl-plaque ${i === FOYER ? "nl-plaque-hero" : ""} ${i === EXIT_ROOM ? "nl-plaque-exit" : ""}`}
                   data-z={i * ROOM_STRIDE_P}
@@ -364,25 +363,25 @@ export default function NoctilucaClient() {
                 >
                   {i === FOYER && (
                     <>
-                      <p className="nl-kicker mono">Estação Elevatória nº 4 · Lisboa</p>
+                      <p className="nl-kicker mono">APEX INT. · شیراز · مجتمع خلیج فارس، برج تجاری ۲</p>
                       <h1 className="nl-h1">
-                        A house made of <em className="nl-gradient-text">moving light.</em>
+                        برای ارتباط، <em className="nl-gradient-text">یک لمس</em> کافی است.
                       </h1>
                       <p className="nl-lead">
-                        Six rooms in a 1912 pumping station on the Tagus, each tuned to a light the sky
-                        only makes for minutes. Walk the corridor; the walls do the telling.
+                        کارت ویزیت NFC، سایت و فروشگاه، ویزاکارت و ابزارهای هوش مصنوعی — راهروی نور را قدم
+                        بزن تا ببینی هر خدمت چطور کار می‌کند.
                       </p>
                       <div className="nl-cta-row">
-                        <a className="nl-btn nl-btn-solid" href="#nl-visit">
-                          Book a timed entry
+                        <a className="nl-btn nl-btn-solid" href={CONTACT.whatsapp} target="_blank" rel="noopener">
+                          سفارش در واتساپ
                         </a>
-                        <a className="nl-btn nl-btn-ghost" href="#nl-blue-hour">
-                          Walk in →
+                        <a className="nl-btn nl-btn-ghost" href="#nl-nfc">
+                          ورود به راهرو →
                         </a>
                       </div>
-                      <p className="nl-facts mono">6 rooms · 43 m of corridor · ≈ 40 min · Tue–Sun 10:00–20:00</p>
+                      <p className="nl-facts mono">کارت NFC · سایت و فروشگاه · ویزاکارت · کمپین تخفیف</p>
                       <p className="nl-scroll-hint mono" aria-hidden="true">
-                        Scroll to walk in ↓
+                        برای قدم زدن، اسکرول کن ↓
                       </p>
                     </>
                   )}
@@ -392,59 +391,70 @@ export default function NoctilucaClient() {
                       <p className="nl-kicker mono">
                         {s.numeral} · {s.name}
                       </p>
-                      <h2 className="nl-h2">
+                      <h2 className="nl-h2">{ROOM_HEADLINES[i]}</h2>
+                      <p className="nl-lead">
                         {
                           [
-                            "The twenty minutes after the sun.",
-                            "Curtains that answer the solar wind.",
-                            "The sea, lit from inside.",
-                            "The mountain keeps the sun after you lose it.",
-                          ][i - 1]
+                            "",
+                            "پروفایل دیجیتال روی کارت؛ بدون اپ اضافه، روی هر گوشی. سفارش امروز، فردا آماده تحویل است.",
+                            "از فروشگاه پوشاک تا سایت آتلیه — سبک، سریع و مال خودت.",
+                            "QR کد تخفیف و ربات تلگرام برای جذب و نگه‌داشتن مشتری.",
+                            "برای اشتراک‌های خارجی و پرداخت‌های بین‌المللی، با پشتیبانی فارسی.",
+                          ][i]
                         }
-                      </h2>
+                      </p>
                     </>
                   )}
 
-                  {i === SCORE_ROOM && (
+                  {i === WORKS_ROOM && (
                     <>
-                      <p className="nl-kicker mono">V · The Score Room</p>
-                      <h2 className="nl-h2">Compose the next room.</h2>
-                      <ScoreDials onChange={pushScoreStops} />
+                      <p className="nl-kicker mono">V · نمونه‌کارها</p>
+                      <h2 className="nl-h2">کارهایی که ساخته‌ایم</h2>
+                      <div className="nl-workgrid">
+                        {WORKS.map((w) => (
+                          <a key={w.href} className="nl-workcard" href={w.href} target="_blank" rel="noopener">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src={w.src} alt={w.title} loading="lazy" width="640" height="480" />
+                            <span className="nl-workcard-body">
+                              <strong>{w.title}</strong>
+                              <span>{w.desc}</span>
+                            </span>
+                          </a>
+                        ))}
+                      </div>
                     </>
                   )}
 
                   {i === VISIT_ROOM && (
                     <>
-                      <p className="nl-kicker mono">VI · Visit</p>
-                      <h2 className="nl-h2">Come in from the street.</h2>
+                      <p className="nl-kicker mono">VI · سفارش و تماس</p>
+                      <h2 className="nl-h2">بیا داخل، از خیابان.</h2>
                       <p className="nl-hours mono">
-                        Tue–Thu &amp; Sat–Sun 10:00–20:00 (last entry 19:20) · Fri to 23:00 (last entry 22:20) · closed Mon
+                        هر روز ۱۰ تا ۲۱ · {CONTACT.address} · <a href={CONTACT.maps} target="_blank" rel="noopener">روی نقشه</a>
                       </p>
-                      <VisitForm />
+                      <QuickOrder />
                     </>
                   )}
 
                   {i === EXIT_ROOM && (
                     <>
                       <Logo />
-                      <p className="nl-lead">The light keeps moving after you leave.</p>
-                      <nav className="nl-footnav" aria-label="Footer">
-                        <a href="#nl-foyer">Foyer</a>
-                        <a href="#nl-blue-hour">Blue Hour</a>
-                        <a href="#nl-aurora">Aurora</a>
-                        <a href="#nl-noctiluca">Noctiluca</a>
-                        <a href="#nl-score">Score</a>
-                        <a href="#nl-visit">Visit</a>
+                      <p className="nl-lead">نور، بعد از تو هم حرکت می‌کند.</p>
+                      <nav className="nl-footnav" aria-label="فوتر">
+                        <a href="#nl-foyer">ورودی</a>
+                        <a href="#nl-nfc">کارت NFC</a>
+                        <a href="#nl-web">وب‌سایت</a>
+                        <a href="#nl-works">نمونه‌کارها</a>
+                        <a href="#nl-visit">سفارش</a>
                       </nav>
                       <p className="nl-facts mono">
-                        Rua do Almada 12, Lisboa · © 2025 Noctiluca
+                        {CONTACT.address} · © ۲۰۲۵ APEX INT.
                       </p>
                     </>
                   )}
                 </div>
 
-                {/* wall labels, opposite wall, ±24°; wide rooms' labels wait for their plaque */}
-                {i >= 1 && i <= 4 && (
+                {i >= 1 && i <= 4 && FIELD_NOTES[s.id] && (
                   <div
                     className="nl-walllabel"
                     data-z={i * ROOM_STRIDE_P - (LABEL_AHEAD_P - 1)}
@@ -454,23 +464,14 @@ export default function NoctilucaClient() {
                       }deg)`,
                     }}
                   >
-                    <p className="mono nl-walllabel-title">
-                      {
-                        [
-                          "Civil twilight · sun 0° to −6° · ≈ 460 nm · Lisbon June 21:05–21:38",
-                          "Green line 557.7 nm · red line 630.0 nm · trace Tromsø 10 May 2024",
-                          "Noctiluca scintillans · ≈ 474 nm · 0.1 s flashes",
-                          "≈ 610 nm · ≈ 400 km of atmosphere",
-                        ][i - 1]
-                      }
-                    </p>
+                    <p className="mono nl-walllabel-title">{ROOM_LABELS[i]}</p>
                     <div
                       className="nl-photo"
                       role="img"
-                      aria-label={FIELD_NOTES[i - 1].label}
-                      style={{ background: stationGradient(i) }}
+                      aria-label={FIELD_NOTES[s.id].label}
+                      style={{ backgroundImage: `url(${FIELD_NOTES[s.id].src})` }}
                     >
-                      <span className="mono">{FIELD_NOTES[i - 1].id}</span>
+                      <span className="mono">{FIELD_NOTES[s.id].id}</span>
                     </div>
                   </div>
                 )}
@@ -480,19 +481,17 @@ export default function NoctilucaClient() {
                     className="nl-walllabel"
                     data-z={i * ROOM_STRIDE_P - (LABEL_AHEAD_P - 1)}
                     style={{
-                      transform: `translate(-50%, -50%) translate3d(${oppositeX(s.side)}, 0, ${labelZ(i)}) rotateY(${
-                        -LABEL_TURN_DEG
-                      }deg)`,
+                      transform: `translate(-50%, -50%) translate3d(${oppositeX(s.side)}, 0, ${labelZ(i)}) rotateY(${-LABEL_TURN_DEG}deg)`,
                     }}
                   >
-                    <p className="mono nl-walllabel-title">Estação Elevatória nº 4 · 1912 · bombas Bigod &amp; Garnier</p>
+                    <p className="mono nl-walllabel-title">هر روز ۱۰ تا ۲۱ · تحویل حضوری در شیراز و صدرا</p>
                     <div
                       className="nl-photo"
                       role="img"
-                      aria-label={FIELD_NOTES[4].label}
-                      style={{ background: stationGradient(i) }}
+                      aria-label={FIELD_NOTES[s.id].label}
+                      style={{ backgroundImage: `url(${FIELD_NOTES[s.id].src})` }}
                     >
-                      <span className="mono">{FIELD_NOTES[4].id}</span>
+                      <span className="mono">{FIELD_NOTES[s.id].id}</span>
                     </div>
                   </div>
                 )}
@@ -505,13 +504,8 @@ export default function NoctilucaClient() {
           <p className="visually-hidden" aria-live="polite" ref={liveRef} />
 
           {!started && webgl2 && !reduced && mode === "flow" && (
-            <button
-              type="button"
-              className="nl-pill mono"
-              aria-pressed={lightsOn}
-              onClick={() => setLightsOn(true)}
-            >
-              Turn the lights on
+            <button type="button" className="nl-pill mono" aria-pressed={lightsOn} onClick={() => setLightsOn(true)}>
+              چراغ‌ها را روشن کن
             </button>
           )}
         </div>

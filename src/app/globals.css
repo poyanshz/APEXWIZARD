@@ -32,13 +32,13 @@ body {
 }
 
 body {
-  font-family: var(--font-grotesk), system-ui, sans-serif;
+  font-family: var(--font-vazir), var(--font-grotesk), system-ui, sans-serif;
   font-size: 16px;
   line-height: 1.55;
 }
 
 .mono {
-  font-family: var(--font-fragment), ui-monospace, monospace;
+  font-family: var(--font-fragment), var(--font-vazir), ui-monospace, monospace;
   font-size: 0.72rem;
   letter-spacing: 0.08em;
 }
@@ -742,4 +742,92 @@ body {
   .nl-scroll-hint {
     animation: none;
   }
+}
+
+
+/* ---------- RTL ---------- */
+[dir="rtl"] .nl-plaque {
+  text-align: right;
+}
+[dir="rtl"] .nl-plaque-hero,
+[dir="rtl"] .nl-plaque-exit {
+  text-align: center;
+}
+.nl-roomlinks {
+  direction: ltr;
+}
+.nl-photo {
+  background-size: cover;
+  background-position: center;
+}
+
+/* ---------- works gallery ---------- */
+.nl-workgrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.2vh;
+  margin-top: 1vh;
+}
+@media (max-width: 760px) {
+  .nl-workgrid {
+    grid-template-columns: 1fr;
+  }
+}
+.nl-workcard {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  border: 1px solid color-mix(in oklab, var(--lumen) 14%, transparent);
+  border-radius: 12px;
+  overflow: hidden;
+  background: color-mix(in oklab, var(--ink) 45%, var(--glass));
+  transition: transform var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
+}
+.nl-workcard:hover {
+  transform: translateY(-3px);
+  border-color: color-mix(in oklab, var(--glow) 60%, transparent);
+}
+.nl-workcard:active {
+  transform: scale(0.97);
+}
+.nl-workcard img {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  display: block;
+}
+.nl-workcard-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 1vh 1.2vh 1.2vh;
+}
+.nl-workcard-body strong {
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+.nl-workcard-body span {
+  font-size: 0.72rem;
+  color: var(--dusk);
+}
+
+/* ---------- quick order ---------- */
+.nl-quickorder {
+  display: flex;
+  flex-direction: column;
+  gap: 1.4vh;
+  margin-top: 1vh;
+}
+.nl-quickorder select,
+.nl-quickorder input {
+  background: color-mix(in oklab, var(--ink) 60%, var(--glass));
+  border: 1px solid color-mix(in oklab, var(--lumen) 20%, transparent);
+  border-radius: 8px;
+  padding: 0.55rem 0.8rem;
+  color-scheme: dark;
+  font: inherit;
+  color: var(--lumen);
+}
+.nl-quickorder .nl-btn {
+  align-self: flex-start;
 }

@@ -3,17 +3,17 @@
 import { useSyncExternalStore } from "react";
 import { roomStore } from "@/lib/renderState";
 import { STATIONS } from "@/lib/rooms";
-import { METERS_PER_ROOM, ROOM_STRIDE_P } from "@/lib/geometry";
 
 export function Logo({ compact = false }: { compact?: boolean }) {
   return (
     <span className="nl-logo">
       <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-        <path d="M5 21V10a7 7 0 0 1 14 0v11" fill="none" stroke="var(--lumen)" strokeWidth="1.6" />
-        <ellipse cx="12" cy="20" rx="5" ry="1.4" fill="var(--glow)" opacity="0.85" />
-        <circle cx="12" cy="13" r="1.1" fill="var(--glow)" />
+        <rect x="1" y="1" width="22" height="22" rx="6" fill="var(--lumen)" opacity="0.08" />
+        <path d="M12 4l7 15H5z" fill="none" stroke="var(--glow)" strokeWidth="1.6" strokeLinejoin="round" />
+        <ellipse cx="12" cy="19" rx="4" ry="1.1" fill="var(--glow)" opacity="0.85" />
+        <circle cx="12" cy="13.5" r="1" fill="var(--glow)" />
       </svg>
-      {!compact && <span className="nl-logo-word">NOCTILUCA</span>}
+      {!compact && <span className="nl-logo-word">APEX INT.</span>}
     </span>
   );
 }
@@ -22,10 +22,10 @@ export function TopBar() {
   const room = useSyncExternalStore(roomStore.subscribe, roomStore.getSnapshot, roomStore.getSnapshot);
   return (
     <header className="nl-topbar">
-      <a href="#nl-foyer" className="nl-topbar-brand" aria-label="Noctiluca — back to the foyer">
+      <a href="#nl-foyer" className="nl-topbar-brand" aria-label="APEX INT. — بازگشت به ورودی">
         <Logo />
       </a>
-      <nav className="nl-roomlinks" aria-label="Rooms">
+      <nav className="nl-roomlinks" aria-label="اتاق‌ها">
         {STATIONS.map((s, i) => (
           <a
             key={s.id}
@@ -38,7 +38,7 @@ export function TopBar() {
         ))}
       </nav>
       <a className="nl-btn nl-btn-solid" href="#nl-visit">
-        Book entry
+        سفارش
       </a>
     </header>
   );
@@ -56,7 +56,7 @@ export function DepthRail() {
       </div>
       <div className="nl-rail-marker" id="nl-rail-marker" />
       <div className="nl-rail-readout mono" id="nl-rail-readout">
-        {`${st.numeral} · ${st.name} / ${((room * ROOM_STRIDE_P * METERS_PER_ROOM) / ROOM_STRIDE_P).toFixed(1)} m`}
+        {`${st.numeral} · ${st.name} / ${((room * 2.6 * 7.2) / 2.6).toFixed(1)} m`}
       </div>
     </aside>
   );
